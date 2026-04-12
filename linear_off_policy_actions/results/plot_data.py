@@ -193,6 +193,31 @@ ax2[4].set_ylabel('Long-term accuracy')
 ax2[4].set_xticks([1,2,3])
 ax2[4].set_xticklabels(condition_labels)
 
+## ===================== PLOT OPTIMAL \beta ACROSS SENSORY NOISE =====================
+
+main_file_dir = os.path.join(root_dir,'..','..','ToyNN','results')
+file_dir = os.path.join(main_file_dir,'BestBeta_sensory_noise.npy')
+
+data = np.load(file_dir,allow_pickle=True)
+sensory_noises = data[0]
+best_betas = np.stack(data[1:])
+
+best_beta_mean = best_betas.mean(axis=0)
+best_beta_ste = best_betas.std(axis=0) / np.sqrt(5)
+
+ax = fig.add_subplot(gs[:,3])
+conditions = sensory_noises
+condition_labels = ['0%', '25%','50%','75%', '100%']
+ax.errorbar(conditions, best_beta_mean, yerr=best_beta_ste, capsize=3, fmt="r--o", ecolor = "black",markersize=4,color='tab:orange',alpha=0.5)
+ax.spines['right'].set_visible(False)
+ax.spines['top'].set_visible(False)
+ax.set_ylabel('Optimal $\\beta$')
+ax.set_xlabel('Sensory noise level')
+ax.set_title('Optimal CB & DA \n learning combination', fontsize=font_s)
+#ax.set_yticks([0,25,50,75,100])
+#ax.set_yticklabels(condition_labels)
+ax.xaxis.set_ticks_position('none') 
+
 #plt.show()
 if save_file:
     plt.savefig('/Users/px19783/Desktop/offline_replay', format='png', dpi=1400)

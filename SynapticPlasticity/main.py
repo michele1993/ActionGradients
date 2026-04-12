@@ -52,6 +52,7 @@ synaptic_changes = []
 dr_dy_s = []
 dy_da_s = []
 
+# fixed trial where the CB sign is reversed
 reverse_CB_eps = np.array([20,21,22,23,24,30,31,32,33,34,40,41,42,43,44])
 
 model = model_1
