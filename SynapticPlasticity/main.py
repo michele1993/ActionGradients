@@ -19,7 +19,7 @@ I do it for both positive and negative directed sensory errors across two separa
 trials = 100
 change_model_ep = trials//2
 t_print = 10
-save_file = False
+save_file = True
 fix_sensory_errors = True
 
 # Set noise variables
@@ -148,7 +148,8 @@ for e in range(len(data_1)):
 
 # Save image
 if save_file:
-    plt.savefig('/Users/px19783/Desktop/Synaptic_plasticity_1', format='png', dpi=1400)
+    fig_file = os.path.join("cb_stim_figure.svg") 
+    plt.savefig(fig_file, format='svg', bbox_inches="tight")
 else:
     plt.show()
 

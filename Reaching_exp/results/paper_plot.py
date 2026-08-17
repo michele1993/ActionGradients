@@ -7,11 +7,16 @@ import matplotlib as mpl
 from numpy import genfromtxt
 from scipy.stats import norm
 
-save_file = False
+save_file = True
 radiant_ratio = 360/(2*np.pi)
 fig = plt.figure(figsize=(7, 7))
 #gs = fig.add_gridspec(nrows=2, ncols=3, height_ratios=[1,1])
-gs = fig.add_gridspec(nrows=4, ncols=4, wspace=0.6, hspace=0.6, left=0.075, right=0.95, bottom=0.05, top=0.93)#, height_ratios=[1,0.2,1])
+gs = fig.add_gridspec(nrows=4, ncols=4, wspace=0.6, hspace=0.8, left=0.085, right=0.95, bottom=0.05, top=0.93)#, height_ratios=[1,0.2,1])
+
+#---- starting point for eaching task ----
+X0=0.0
+Y0=0.56
+#---------------------------------------
 
 font_s = 7
 mpl.rc('font', size=font_s)
@@ -99,7 +104,7 @@ first_row_adjustment = 0.04
 
 #conditions = ['Control \n (CB driven)', 'CB patients \n (CB-ablation)']
 conditions = ['Control', 'CB patients']
-labels = ['CB-driven\n(model)', 'human control', 'DA-driven\n(model)', 'CB patients']
+labels = ['CB-driven\n'+r'(model, $\beta=1$)', 'human\ncontrol', 'DA-driven\n'+r'(model, $\beta=0$)', 'CB\npatients']
 x = np.array([0,1])
 width=0.3
 ax_1 = fig.add_subplot(gs[0,0])
@@ -122,7 +127,7 @@ ax_1.set_ylabel('Residual error [deg]')
 ax_1.set_title('Rotation task: model vs data', fontsize=font_s)
 ax_1.xaxis.set_ticks_position('none') 
 #ax_1.yaxis.set_ticks_position('none') 
-legend_height = -0.4
+legend_height = -0.45
 ax_1.legend(loc='upper left', bbox_to_anchor=(-0.4, legend_height), frameon=False,fontsize=font_s, ncol=4)
 ## ---------------------------------------------------------------------
 
@@ -140,17 +145,18 @@ sde_nom = np.sqrt(Mixed_angle_accuracieS[0].shape[0]) # n. of  seeds
 final_adpt_acc_std = [std_rbl_angle_error[final_pert_trial]/sde_nom, std_angle_acc_25[final_pert_trial]/sde_nom, std_angle_acc_50[final_pert_trial]/sde_nom,std_angle_acc_75[final_pert_trial]/sde_nom, std_ebl_angle_error[final_pert_trial]/sde_nom]
 
 
-conditions = [0,25,50,75,100]
-condition_labels = ['0%', '25%','50%','75%', '100%']
+#conditions = [0,25,50,75,100]
+conditions = [0,0.25,0.50,0.75,1]
+condition_labels = ['0', '0.25','0.50','0.75', '1']
 ax_2 = fig.add_subplot(gs[0,1])
 ax_2.set_position(ax_2.get_position().translated(0, first_row_adjustment))
 ax_2.errorbar(conditions, final_adpt_acc_mean, yerr=final_adpt_acc_std, capsize=3, fmt="r--o", ecolor = "black",markersize=4,color='tab:orange',alpha=0.5)
 ax_2.spines['right'].set_visible(False)
 ax_2.spines['top'].set_visible(False)
 #ax_2.set_ylabel('Residual error [deg]')
-ax_2.set_xlabel('Learning contribution \n (CB vs DA)')
+ax_2.set_xlabel('Learning contribution \n'+r' DA:CB ($\beta$)')
 ax_2.set_title('Rotation task: model predictions', fontsize=font_s)
-ax_2.set_xticks([0,25,50,75,100])
+ax_2.set_xticks([0,0.25,0.5,0.75,1])
 ax_2.set_xticklabels(condition_labels)
 #ax_2.xaxis.set_ticks_position('none') 
 #ax_2.yaxis.set_ticks_position('none') 
@@ -278,7 +284,7 @@ human_adpt_sde = [control_adapt_sde, BG_patient_adapt_sde]
 
 #conditions = ['Control \n (DA driven)', 'BG patients \n (DA-deficiency)']
 conditions = ['Control', 'BG patients']
-labels = ['DA-driven \n (model)', 'human control', 'DA-deficiency \n (model)', 'BG patients']
+labels = ['DA-driven \n (model)', 'human control', 'DA-impairments\n'+r'(model, $\beta=0.8$)', 'BG patients']
 colors = ['tab:blue','tab:red','tab:pink']
 x = np.array([0,1])
 width=0.3
@@ -303,7 +309,7 @@ ax_10.set_ylabel('Adaptation [cm]')
 ax_10.set_title('Reversal task: model vs data', fontsize=font_s)
 ax_10.xaxis.set_ticks_position('none') 
 #ax_10.yaxis.set_ticks_position('none') 
-ax_10.legend(loc='upper left', bbox_to_anchor=(0.2, legend_height), frameon=False,fontsize=font_s, ncol=2)
+ax_10.legend(loc='upper left', bbox_to_anchor=(0.0, legend_height), frameon=False,fontsize=font_s, ncol=2)
 
 
 ## --------------------- Model predictions across \beta for reversal task -------------
@@ -323,17 +329,18 @@ EBL_error =  100 * EBL_seed_acc[:,final_prtb_trial]
 adpt_betas_mean = [RBL_error.mean(), Mixed25_error.mean(), Mixed50_error.mean(), Mixed75_error.mean(), EBL_error.mean()]
 adpt_betas_sde = [RBL_error.std(), Mixed25_error.std(), Mixed50_error.std(), Mixed75_error.std(), EBL_error.std()] / np.sqrt(5)
 
-conditions = [0,25,50,75,100]
-condition_labels = ['0%', '25%','50%','75%', '100%']
+#conditions = [0,25,50,75,100]
+conditions = [0,0.25,0.50,0.75,1]
+condition_labels = ['0', '0.25','0.50','0.75', '1']
 ax_12 = fig.add_subplot(gs[0,3])
 ax_12.set_position(ax_12.get_position().translated(0, first_row_adjustment))
 ax_12.errorbar(conditions, adpt_betas_mean, yerr=adpt_betas_sde, capsize=3, fmt="r--o", ecolor = "black",markersize=4,color='tab:orange',alpha=0.5)
 ax_12.spines['right'].set_visible(False)
 ax_12.spines['top'].set_visible(False)
 ax_12.set_ylabel('Residual error [cm]')
-ax_12.set_xlabel('Learning contribution \n (CB vs DA)')
+ax_12.set_xlabel('Learning contribution \n'+r' DA:CB ($\beta$)')
 ax_12.set_title('Reversal task: model predictions', fontsize=font_s)
-ax_12.set_xticks([0,25,50,75,100])
+ax_12.set_xticks([0,0.25,0.50,0.75,1])
 ax_12.set_xticklabels(condition_labels)
 #ax_12.xaxis.set_ticks_position('none') 
 #ax_12.yaxis.set_ticks_position('none') 
@@ -388,15 +395,16 @@ for a in outcomes:
     dysmetria_std_score.append(std_x_displ)
 
 ax = fig.add_subplot(gs[1,0])
-conditions = [0,25,50,75,100]
-condition_labels = ['0%', '25%','50%','75%', '100%']
+#conditions = [0,25,50,75,100]
+conditions = [0,0.25,0.50,0.75,1]
+condition_labels = ['0', '0.25','0.50','0.75', '1']
 ax.errorbar(conditions, dysmetria_mean_score, yerr=dysmetria_std_score, capsize=3, fmt="r--o", ecolor = "black",markersize=4,color='tab:orange',alpha=0.5)
 ax.spines['right'].set_visible(False)
 ax.spines['top'].set_visible(False)
 ax.set_ylabel('Dysmetria score')
-ax.set_xlabel('Learning contribution \n ("dysfunctional-CB" vs DA)')
+ax.set_xlabel('Learning contribution \n'+r' DA:"dysCB" ($\beta$)')
 ax.set_title('Predicted dysmetria', fontsize=font_s)
-ax.set_xticks([0,25,50,75,100])
+ax.set_xticks([0,0.25,0.50,0.75,1])
 ax.set_xticklabels(condition_labels)
 #ax.xaxis.set_ticks_position('none') 
 #ax.yaxis.set_ticks_position('none') 
@@ -425,7 +433,7 @@ ax.spines['top'].set_visible(False)
 ax.set_ylabel('Error [deg]')
 #ax.set_xlabel('lesioned-CB contribution')
 ax.set_xticks([0,1])
-ax.set_xticklabels(['"dysfunctional-CB" \n driven', 'DA driven'])
+ax.set_xticklabels(['"dysCB" \n driven', 'DA driven'])
 ax.set_title('DA reduces CB-driven  impairments', fontsize=font_s)
 #ax.xaxis.set_ticks_position('none') 
 #ax.yaxis.set_ticks_position('none') 
@@ -434,8 +442,7 @@ ax.set_title('DA reduces CB-driven  impairments', fontsize=font_s)
 
 ## ================================= PLOT RESULTS FROM dy/da PERTURBATIONS ======================================
 
-
-#Load xy coord of reaching 
+#Load xy coord of reaching
 mean_xy_outcomeS = []
 file_dir = os.path.join(data_dir,'EBL_NoPerturb_results.pt') # Load non perturbed 'healthy' data
 healty_data = torch.load(file_dir)
@@ -457,14 +464,22 @@ i=0
 e=0
 titles = ['Healthy', 'Hypermetria', 'Hypometria', 'Displacement']
 first_row_adjustment = -0.02
-for o in mean_xy_outcomeS:
-    if i <2:
+for idx, o in enumerate(mean_xy_outcomeS):
+
+    is_first_plot = (i == 0 and e == 0)  # capture BEFORE i/e get incremented
+
+    if i < 2:
         ax = fig.add_subplot(gs[2,i])
         ax.set_position(ax.get_position().translated(0, first_row_adjustment))
+        col = i
         i+=1
+        is_bottom_row = False
     else:
         ax = fig.add_subplot(gs[3,e])
+        col = e
         e+=1
+        is_bottom_row = True
+
     sampled_trials = np.arange(0,10) * (-1)
     x_traj = o[sampled_trials,...,0]#, indx_target_plotted]
     y_traj = o[sampled_trials,...,1]#, indx_target_plotted]
@@ -473,19 +488,22 @@ for o in mean_xy_outcomeS:
     ax.scatter(x_traj[:,plot_target_indx], y_traj[:,plot_target_indx], color='tab:blue', s=15, alpha=0.65, marker='x', label='Reaching outcome')
     # Plot targets
     ax.scatter(x_targ[plot_target_indx], y_targ[plot_target_indx], color='tab:red', s=25, alpha=0.65, marker='*', label='Target')
+    ax.scatter(X0,Y0, color='tab:green', s=25, alpha=0.65, marker='+', label='Start')
     #ax.set_ylim([0.5,0.7])
-    ax.set_xlim([-0.1,0.09])
-    ax.set_ylim([0.56,0.64])
+    ax.set_xlim([-0.01,0.09])
+    ax.set_ylim([0.52,0.65])
+    #ax.set_ylim([0.56,0.64])
     #ax.set_xlim([-0.1,0.09])
-    if e>0:
+    if is_bottom_row:
         ax.set_xlabel("x-axis")
-    if i == 1 or e==1:
+    if col == 0:
         ax.set_ylabel("y-axis")
     ax.spines['right'].set_visible(False)
     ax.spines['top'].set_visible(False)
-    ax.set_title(titles[i+e-1],fontsize=font_s)#,fontweight='extra bold')
-    if i == 0 or e==0:
-        ax.legend(loc='lower left', bbox_to_anchor=(-1.65, 0.6), frameon=False,fontsize=font_s, ncol=1)
+    ax.set_title(titles[idx], fontsize=font_s)#,fontweight='extra bold')
+
+    if is_first_plot:
+        ax.legend(loc='lower left', bbox_to_anchor=(0, -0.5), frameon=False, fontsize=font_s, ncol=3)
 
 ## ==========================================================
 
@@ -574,7 +592,7 @@ ax_2 = fig.add_subplot(gs[1,2])
 # DA only accuracy
 ax_2.errorbar(conditions, mean_final_acc, yerr=std_final_acc, capsize=3, fmt="r--o", ecolor = "black",markersize=4,color='tab:red',alpha=0.5,label='DA-driven')
 # CB-DA accuracy
-ax_2.errorbar(conditions, CB_contribution_mean_final_acc, yerr=CB_contribution_std_final_acc, capsize=3, fmt="r--o", ecolor = "black",markersize=4,color='tab:green',alpha=0.5, label="CB-DA")
+ax_2.errorbar(conditions, CB_contribution_mean_final_acc, yerr=CB_contribution_std_final_acc, capsize=3, fmt="r--o", ecolor = "black",markersize=4,color='tab:green',alpha=0.5, label="CB-DA")#\n"+r"($\beta=0.5$)")
 ax_2.spines['right'].set_visible(False)
 ax_2.spines['top'].set_visible(False)
 #ax_2.set_ylabel('Residual error [deg]')
@@ -585,7 +603,7 @@ ax_2.set_yticks([0,25,50,75,100])
 ax_2.set_xticks([1,2,3])#,4])
 ax_2.set_xticklabels(condition_labels)
 ax_2.set_yticklabels(['0%','25%','50%','75%','100%'])
-ax_2.legend(loc='upper left', bbox_to_anchor=(0, 0.4), frameon=False,fontsize=font_s, ncol=1)
+ax_2.legend(loc='upper left', bbox_to_anchor=(-0.05, 0.5), frameon=False,fontsize=font_s, ncol=1)
 #ax_2.xaxis.set_ticks_position('none') 
 
 # ----- Plot std reduction from start to end of learning across DA reduction ----
@@ -625,8 +643,12 @@ ax_2 = fig.add_subplot(gs[1,3])
 #ax_2.errorbar(conditions, mean_std_a_diff, yerr=std_std_a_diff, capsize=3, fmt="r--o", ecolor = "black",markersize=4,color='tab:orange',alpha=0.5)
 
 #Plot movement onset time
-ax_2.errorbar(conditions, mean_action_time, yerr=std_action_time, capsize=3, fmt="r--o", ecolor = "black",markersize=4,color='tab:orange',alpha=0.5)
-#ax_2.errorbar(conditions, CB_mean_action_time, yerr=CB_std_action_time, capsize=3, fmt="r--o", ecolor = "black",markersize=4,color='tab:green',alpha=0.5)
+ax_2.errorbar(conditions, mean_action_time, yerr=std_action_time, capsize=3, fmt="r--o", ecolor = "black",markersize=4,color='tab:red',alpha=0.5)
+
+## ---- COMMENT OUT: if don't want CB contribution to time onset ----
+ax_2.errorbar(conditions, CB_mean_action_time, yerr=CB_std_action_time, capsize=3, fmt="r--o", ecolor = "black",markersize=4,color='tab:green',alpha=0.5)
+## -----------------------------------------------------------------
+
 ax_2.spines['right'].set_visible(False)
 ax_2.spines['top'].set_visible(False)
 #ax_2.set_ylabel('Residual error [deg]')
@@ -706,6 +728,8 @@ for t in range(4):
 #plt.tight_layout()
 
 if save_file:
-    plt.savefig('/Users/px19783/Desktop/DA_CB_deficits.png', format='png', dpi=1400)
+    #plt.savefig('/Users/px19783/Desktop/DA_CB_deficits.png', format='png', dpi=1400)
+    #plt.savefig('/Users/px19783/Desktop/DA_CB_deficits.png', format='png', dpi=1400)
+    plt.savefig("DA_CB_deficits.svg", format='svg', bbox_inches="tight")
 else:
     plt.show()

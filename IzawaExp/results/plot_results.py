@@ -308,6 +308,7 @@ for d in results:
 
 
 
-plt.show()
+#plt.show()
 ## SAVE: figure
 #plt.savefig('/Users/px19783/Desktop/Izawa_results', format='png', dpi=1400)
+plt.savefig("Izawa_results.svg", format='svg', bbox_inches="tight")

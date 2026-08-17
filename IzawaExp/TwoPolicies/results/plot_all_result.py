@@ -130,6 +130,7 @@ ax2[3].yaxis.set_ticks_position('none')
 ax2[3].set_ylim([0, 0.15])
 #ax2[3].set_yticks([])
 
-#plt.show()
+plt.show()
+exit()
 ## SAVE: figure
 plt.savefig('/Users/px19783/Desktop/TwoPolicies_results', format='png', dpi=1400)
